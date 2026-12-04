@@ -12,6 +12,7 @@ $tests = array(
 	__DIR__ . '/FormModelTest.php',
 	__DIR__ . '/test-anti-spam.php',
 	__DIR__ . '/test-front.php',
+	__DIR__ . '/test-layout.php',
 	__DIR__ . '/MailSanitizeTest.php',
 	__DIR__ . '/UploadCleanupTest.php',
 );

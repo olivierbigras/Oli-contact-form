@@ -299,7 +299,7 @@ class Oli_CF_Form_Parser {
 			'role'             => true,
 		);
 
-		return array(
+		$allowed = array(
 			'label'    => array_merge( $common, array( 'for' => true ) ),
 			'span'     => array_merge( $common, array( 'data-name' => true ) ),
 			'p'        => $common,
@@ -369,6 +369,13 @@ class Oli_CF_Form_Parser {
 				)
 			),
 		);
+
+		// Layout containers used by custom form layouts (sections, rows, headings).
+		foreach ( array( 'h2', 'h3', 'h4', 'h5', 'h6', 'fieldset', 'legend', 'section' ) as $tag ) {
+			$allowed[ $tag ] = $common;
+		}
+
+		return $allowed;
 	}
 
 	/**
@@ -566,6 +573,82 @@ class Oli_CF_Form_Parser {
 	 * @param int                  $form_id Form ID.
 	 * @return string
 	 */
+	/**
+	 * Rendered control of each field, keyed by field name (no automatic label).
+	 *
+	 * Used by custom layouts, which place each control with `{{field:name}}`.
+	 *
+	 * @param array<int, array<string, mixed>> $fields Field list.
+	 * @param int                              $form_id Form ID.
+	 * @param array<string, mixed>             $state   Optional values and errors.
+	 * @return array<string, string> Field name => control HTML.
+	 */
+	public static function render_controls( $fields, $form_id, $state = array() ) {
+		$previous           = self::$render_state;
+		self::$render_state = is_array( $state ) ? $state : array();
+		$controls           = array();
+
+		foreach ( Oli_CF_Fields::to_parser_fields( $fields ) as $field ) {
+			$name = isset( $field['name'] ) ? (string) $field['name'] : '';
+
+			if ( '' === $name ) {
+				continue;
+			}
+
+			$controls[ $name ] = self::render_parsed_field( $field, (int) $form_id );
+		}
+
+		self::$render_state = $previous;
+
+		return $controls;
+	}
+
+	/**
+	 * Fill a custom layout with the rendered controls.
+	 *
+	 * The layout is sanitized first; each `{{field:name}}` placeholder is then
+	 * replaced by the matching control (input, textarea, file, submit button).
+	 * A placeholder that names no field is removed. Fields that the layout does
+	 * not place are appended after it, so no field is silently lost.
+	 *
+	 * @param string                           $layout  Layout HTML with placeholders.
+	 * @param array<int, array<string, mixed>> $fields  Field list.
+	 * @param int                              $form_id Form ID.
+	 * @param array<string, mixed>             $state   Optional values and errors.
+	 * @return string HTML.
+	 */
+	public static function render_layout( $layout, $fields, $form_id, $state = array() ) {
+		$layout   = self::kses( (string) $layout );
+		$controls = self::render_controls( $fields, $form_id, $state );
+		$placed   = array();
+
+		$html = preg_replace_callback(
+			'/\{\{\s*field:([A-Za-z0-9_-]+)\s*\}\}/',
+			static function ( $matches ) use ( $controls, &$placed ) {
+				$name = strtolower( $matches[1] );
+
+				if ( ! isset( $controls[ $name ] ) ) {
+					return '';
+				}
+
+				$placed[ $name ] = true;
+
+				return $controls[ $name ];
+			},
+			$layout
+		);
+
+		$html = is_string( $html ) ? $html : $layout;
+
+		foreach ( $controls as $name => $control ) {
+			if ( ! isset( $placed[ $name ] ) && '' !== $control ) {
+				$html .= $control;
+			}
+		}
+
+		return $html;
+	}
+
 	private static function render_parsed_field( $field, $form_id ) {
 		if ( empty( $field['type'] ) ) {
 			return '';

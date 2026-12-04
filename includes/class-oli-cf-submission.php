@@ -309,7 +309,7 @@ class Oli_CF_Submission {
 		}
 
 		$fields   = Oli_CF_Fields::for_form( $form_id );
-		$messages = Oli_CF_Validator::normalize_messages( get_post_meta( $form_id, '_oli_cf_messages', true ) );
+		$messages = Oli_CF_Validator::form_messages( $form_id );
 
 		if ( empty( $fields ) ) {
 			return array(

@@ -96,6 +96,13 @@ class Oli_CF_Meta_Boxes {
 					</label>
 				</p>
 			</details>
+			<details class="oli-cf-advanced oli-cf-layout">
+				<summary><?php esc_html_e( 'Custom layout (optional)', 'oli-contact-form' ); ?></summary>
+				<p class="description">
+					<?php esc_html_e( 'Leave empty to show the fields in order. To arrange the fields yourself (sections, rows, headings), write the HTML here and place each control with {{field:name}}, for example {{field:email}}. A field that is not placed is added at the end.', 'oli-contact-form' ); ?>
+				</p>
+				<textarea name="oli_cf_layout" rows="10" class="large-text code"><?php echo esc_textarea( class_exists( 'Oli_CF_Layout' ) ? Oli_CF_Layout::for_form( $post->ID ) : '' ); ?></textarea>
+			</details>
 			<?php $this->render_restore_control( $post->ID ); ?>
 		</div>
 		<?php
@@ -466,6 +473,11 @@ class Oli_CF_Meta_Boxes {
 
 		Oli_CF_Fields::save( $post_id, $fields );
 		update_post_meta( $post_id, '_oli_cf_schema', Oli_CF_Fields::SCHEMA );
+		$posted_layout = filter_input( INPUT_POST, 'oli_cf_layout' );
+
+		if ( is_string( $posted_layout ) && class_exists( 'Oli_CF_Layout' ) ) {
+			Oli_CF_Layout::save( $post_id, Oli_CF_Form_Parser::kses( wp_unslash( $posted_layout ) ) );
+		}
 
 		$posted_notifications = isset( $_POST['oli_cf_notifications'] ) ? map_deep( wp_unslash( $_POST['oli_cf_notifications'] ), 'sanitize_textarea_field' ) : array();
 		$notifications        = Oli_CF_Notifications::from_posted( is_array( $posted_notifications ) ? $posted_notifications : array() );

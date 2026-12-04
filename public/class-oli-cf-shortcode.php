@@ -162,7 +162,7 @@ class Oli_CF_Shortcode {
 		$feedback_token  = isset( $_GET['oli_cf_token'] ) ? sanitize_text_field( wp_unslash( $_GET['oli_cf_token'] ) ) : '';
 
 		if ( wp_verify_nonce( $status_nonce, 'oli_cf_status_' . $form_id ) ) {
-			$messages   = Oli_CF_Validator::normalize_messages( get_post_meta( $form_id, '_oli_cf_messages', true ) );
+			$messages   = Oli_CF_Validator::form_messages( $form_id );
 			$success_id = isset( $_GET['oli_cf_success'] ) ? absint( wp_unslash( $_GET['oli_cf_success'] ) ) : 0;
 			$error_id   = isset( $_GET['oli_cf_error'] ) ? absint( wp_unslash( $_GET['oli_cf_error'] ) ) : 0;
 
@@ -208,11 +208,12 @@ class Oli_CF_Shortcode {
 			$settings = array();
 		}
 
-		$form_messages = Oli_CF_Validator::normalize_messages( get_post_meta( $form_id, '_oli_cf_messages', true ) );
+		$form_messages = Oli_CF_Validator::form_messages( $form_id );
 		$field_labels  = Oli_CF_Fields::label_map( $fields );
 		$has_status    = ( '' !== $success_message || '' !== $error_message );
 		$has_required  = Oli_CF_Fields::has_required( $fields );
 		$redirect_to   = self::current_page_url();
+		$layout        = class_exists( 'Oli_CF_Layout' ) ? Oli_CF_Layout::for_form( $form_id ) : '';
 
 		ob_start();
 		?>
@@ -245,7 +246,7 @@ class Oli_CF_Shortcode {
 				<input type="hidden" name="form_id" value="<?php echo esc_attr( (string) absint( $form_id ) ); ?>" />
 				<input type="hidden" name="oli_cf_redirect" value="<?php echo esc_url( $redirect_to ); ?>" />
 
-				<?php if ( $has_required ) : ?>
+				<?php if ( $has_required && '' === $layout ) : ?>
 					<p class="oli-cf-required-note">* <?php esc_html_e( 'Required field', 'oli-contact-form' ); ?></p>
 				<?php endif; ?>
 
@@ -254,7 +255,13 @@ class Oli_CF_Shortcode {
 					<input type="text" name="oli_cf_hp" id="oli-cf-hp-<?php echo esc_attr( (string) absint( $form_id ) ); ?>" value="" tabindex="-1" autocomplete="off" />
 				</div>
 
-				<?php echo wp_kses( Oli_CF_Form_Parser::render_fields( $fields, $form_id, $field_state ), Oli_CF_Form_Parser::allowed_html() ); ?>
+				<?php
+				if ( '' !== $layout ) {
+					echo wp_kses( Oli_CF_Form_Parser::render_layout( $layout, $fields, $form_id, $field_state ), Oli_CF_Form_Parser::allowed_html() );
+				} else {
+					echo wp_kses( Oli_CF_Form_Parser::render_fields( $fields, $form_id, $field_state ), Oli_CF_Form_Parser::allowed_html() );
+				}
+				?>
 
 				<?php echo wp_kses( Oli_CF_Public::recaptcha_widget_html( $form_id, $settings ), Oli_CF_Public::recaptcha_allowed_html() ); ?>
 

@@ -73,6 +73,31 @@ class Oli_CF_Validator {
 	 * @param mixed $messages Saved messages.
 	 * @return array<string, string>
 	 */
+	/**
+	 * Messages of one form, after the `oli_cf_form_messages` filter.
+	 *
+	 * The filter lets a site translate the messages for the language of the
+	 * current page (for example a multilingual plugin), without storing a
+	 * second form.
+	 *
+	 * @param int $form_id Form ID.
+	 * @return array<string, string>
+	 */
+	public static function form_messages( $form_id ) {
+		$form_id  = (int) $form_id;
+		$messages = self::normalize_messages( get_post_meta( $form_id, '_oli_cf_messages', true ) );
+
+		/**
+		 * Filters the visitor-facing messages of a form.
+		 *
+		 * @param array<string, string> $messages Normalized messages.
+		 * @param int                   $form_id  Form ID.
+		 */
+		$filtered = apply_filters( 'oli_cf_form_messages', $messages, $form_id );
+
+		return is_array( $filtered ) ? self::normalize_messages( $filtered ) : $messages;
+	}
+
 	public static function normalize_messages( $messages ) {
 		$defaults = self::default_messages();
 

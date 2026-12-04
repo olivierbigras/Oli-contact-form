@@ -5,6 +5,13 @@ All notable changes to Oli Contact Form will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-04
+
+### Ajouté
+- Mise en page personnalisée facultative par formulaire (`_oli_cf_layout`) : HTML (sections, rangées, titres) avec un repère `{{field:nom}}` pour chaque contrôle. Sans mise en page, les champs s'affichent dans l'ordre, comme avant. Un champ non placé est ajouté à la fin. Édition sous « Custom layout (optional) » dans l'éditeur du formulaire.
+- Titres h2 à h6, fieldset, legend et section conservés dans les mises en page.
+- Filtre `oli_cf_form_messages` pour traduire ou modifier les messages visibles d'un formulaire selon la langue de la page.
+
 ## [0.4.1] - 2026-11-26
 
 ### Corrigé
