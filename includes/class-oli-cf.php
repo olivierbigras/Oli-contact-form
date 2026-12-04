@@ -64,6 +64,7 @@ class Oli_CF {
 		require_once OLI_CF_PLUGIN_DIR . 'includes/class-oli-cf-form-parser.php';
 		require_once OLI_CF_PLUGIN_DIR . 'includes/class-oli-cf-json-meta.php';
 		require_once OLI_CF_PLUGIN_DIR . 'includes/class-oli-cf-fields.php';
+		require_once OLI_CF_PLUGIN_DIR . 'includes/class-oli-cf-layout.php';
 		require_once OLI_CF_PLUGIN_DIR . 'includes/class-oli-cf-uploads.php';
 		require_once OLI_CF_PLUGIN_DIR . 'includes/class-oli-cf-validator.php';
 		require_once OLI_CF_PLUGIN_DIR . 'includes/class-oli-cf-mailer.php';

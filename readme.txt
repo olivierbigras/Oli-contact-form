@@ -4,7 +4,7 @@ Tags: contact form, form, email, ajax, contact
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,6 +132,11 @@ Yes. User-facing strings use the `oli-contact-form` text domain and standard Wor
 7. Validation errors: required field and invalid email address
 
 == Changelog ==
+
+= 0.4.2 =
+* New optional custom layout for a form: write HTML (sections, rows, headings) and place each field control with `{{field:name}}`. Without a layout, the fields are shown in order, as before. A field that the layout does not place is added at the end. The layout is edited under "Custom layout (optional)" in the form editor.
+* Headings (h2 to h6), fieldset, legend and section are kept in form layouts.
+* New filter `oli_cf_form_messages` to translate or change a form's visitor-facing messages for the current page language.
 
 = 0.4.1 =
 * A root-relative link in a field label, such as `/privacy-policy/`, is saved as an absolute URL on this site. Any other link that is not a full http or https URL is removed, and the next admin screen shows a dismissible warning that names the field label.
