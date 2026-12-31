@@ -50,3 +50,6 @@ Makefile
 # PHPUnit cache
 .phpunit.result.cache
 /.wordpress-org
+
+# Aucun fichier Markdown dans le paquet de distribution.
+*.markdown
