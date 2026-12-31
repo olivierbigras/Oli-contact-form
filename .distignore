@@ -49,3 +49,4 @@ Makefile
 
 # PHPUnit cache
 .phpunit.result.cache
+/.wordpress-org
