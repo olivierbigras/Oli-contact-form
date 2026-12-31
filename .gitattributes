@@ -36,3 +36,4 @@
 
 /*.sh export-ignore
 /Makefile export-ignore
+/.wordpress-org export-ignore
